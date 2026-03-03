@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Khám Phá Việt Nam</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* RESET */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: white;
+        line-height: 1.6;
+      }
+
+      /* HEADER */
+      header {
+        padding: 20px 8%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .lang-btn {
+        padding: 8px 18px;
+        border-radius: 25px;
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s ease;
+      }
+
+      .lang-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(0, 198, 255, 0.6);
+      }
+
+      /* HERO */
+      .hero {
+        height: 85vh;
+        background: url("https://images.unsplash.com/photo-1528127269322-539801943592")
+          center/cover no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+      }
+
+      .hero h1 {
+        position: relative;
+        font-size: 50px;
+        padding: 25px 60px;
+        border-radius: 20px;
+        font-weight: 700;
+      }
+
+      /* SECTION */
+      .section {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 100px 20px;
+        gap: 60px;
+      }
+
+      .section img {
+        width: 85%;
+        height: 380px;
+        object-fit: cover;
+        border-radius: 30px;
+        transition: 0.4s ease;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      }
+
+      .section img:hover {
+        transform: scale(1.05);
+        filter: brightness(1.05);
+        box-shadow: 0 15px 40px rgba(0, 255, 255, 0.4);
+      }
+
+      .content {
+        width: 45%;
+      }
+
+      .content h2 {
+        font-size: 34px;
+        margin-bottom: 20px;
+        font-weight: 700;
+      }
+
+      .content p {
+        opacity: 0.9;
+        margin-bottom: 25px;
+        font-size: 17px;
+      }
+
+      /* BUTTON */
+      .btn {
+        padding: 12px 28px;
+        border: none;
+        border-radius: 30px;
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s ease;
+        color: white;
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 198, 255, 0.5);
+      }
+
+      .reverse {
+        flex-direction: row-reverse;
+      }
+
+      /* POPUP */
+      .popup {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        visibility: hidden;
+        opacity: 0;
+        transition: 0.3s ease;
+        backdrop-filter: blur(5px);
+      }
+
+      .popup.active {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .popup-box {
+        background: white;
+        color: #222;
+        padding: 50px;
+        width: 90%;
+        max-width: 650px;
+        border-radius: 25px;
+        position: relative;
+        transform: translateY(40px);
+        transition: 0.4s ease;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+      }
+
+      .popup.active .popup-box {
+        transform: translateY(0);
+      }
+
+      .popup-box h2 {
+        margin-bottom: 20px;
+        font-size: 26px;
+      }
+
+      .popup-box p {
+        font-size: 16px;
+        line-height: 1.7;
+      }
+
+      .close {
+        position: absolute;
+        top: 20px;
+        right: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 20px;
+        transition: 0.3s;
+      }
+
+      .close:hover {
+        color: #0072ff;
+        transform: rotate(90deg);
+      }
+
+      /* HOME BUTTON */
+      .home-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 30px;
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s ease;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        z-index: 999;
+      }
+
+      .home-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 198, 255, 0.6);
+      }
+
+      /* MOBILE */
+      @media (max-width: 768px) {
+        .section {
+          flex-direction: column;
+          text-align: center;
+          padding: 70px 20px;
+        }
+
+        .section img,
+        .content {
+          width: 100%;
+        }
+
+        .section img {
+          height: 250px;
+        }
+
+        .hero h1 {
+          font-size: 28px;
+          padding: 20px;
+        }
+      }
+      /* SCROLL ANIMATION */
+      .section {
+        opacity: 0;
+        transform: translateY(60px);
+        transition: all 0.8s ease;
+      }
+
+      .section.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h2 id="title"></h2>
+      <div class="lang-btn" onclick="toggleLang()" id="langBtn">EN</div>
+    </header>
+
+    <section class="hero">
+      <h1 id="heroText"></h1>
+    </section>
+
+    <!-- HÀ NỘI -->
+    <section class="section">
+      <a
+        href="https://hoanghamobile.com/tin-tuc/anh-ha-noi/?srsltid=AfmBOoqu3yu3n2dU0EG0k-KWWw2V0GD16o3i66Z3-wAa7L5CD6Yerqew"
+        target="_blank"
+      >
+        <img src="hanoi.index.jpg" />
+      </a>
+      <div class="content">
+        <h2 id="hanoiTitle"></h2>
+        <p id="hanoiDesc"></p>
+        <button class="btn" onclick="openPopup('hanoi')" id="btn1"></button>
+      </div>
+    </section>
+
+    <!-- TP.HCM -->
+    <section class="section reverse">
+      <a
+        href="https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Ho_Chi_Minh_City_Skyline_at_Night.jpg"
+        target="_blank"
+      >
+        <img src="hochiminh.index.jpg" />
+      </a>
+      <div class="content">
+        <h2 id="hcmTitle"></h2>
+        <p id="hcmDesc"></p>
+        <button class="btn" onclick="openPopup('hcm')" id="btn2"></button>
+      </div>
+    </section>
+
+    <!-- ĐÀ NẴNG -->
+    <section class="section">
+      <a
+        href="https://vneconomy.vn/du-lich-phuc-hoi-giup-bat-dong-san-nghi-duong-da-nang-khoi-sac.htm"
+        target="_blank"
+      >
+        <img src="danang.index.jpg" />
+      </a>
+      <div class="content">
+        <h2 id="danangTitle"></h2>
+        <p id="danangDesc"></p>
+        <button class="btn" onclick="openPopup('danang')" id="btn3"></button>
+      </div>
+    </section>
+
+    <!-- HUẾ -->
+    <section class="section reverse">
+      <a
+        href="https://www.ivivu.com/blog/2022/08/nguoi-hue-voi-nghi-le-dang-tra-cho-song-huong/"
+        target="_blank"
+      >
+        <img src="hue.index.jpg" />
+      </a>
+      <div class="content">
+        <h2 id="hueTitle"></h2>
+        <p id="hueDesc"></p>
+        <button class="btn" onclick="openPopup('hue')" id="btn4"></button>
+      </div>
+    </section>
+    <button class="home-btn" onclick="window.location.href = 'trangchinh.html'">
+      🏠 Trang Chính
+    </button>
+
+    <!-- POPUP -->
+    <div class="popup" id="popup">
+      <div class="popup-box">
+        <div class="close" onclick="closePopup()">✖</div>
+        <h2 id="popupTitle"></h2>
+        <p id="popupText"></p>
+      </div>
+    </div>
+
+    <script>
+      let lang = "vi";
+
+      const contentData = {
+        vi: {
+          title: "🇻🇳 Khám Phá Việt Nam",
+          hero: "Hành Trình Khám Phá 34 Tỉnh Thành",
+          button: "Khám Phá",
+          hanoi: {
+            name: "Hà Nội",
+            desc: "Hà Nội là thủ đô ngàn năm văn hiến với nét đẹp cổ kính.",
+            detail:
+              "Hà Nội là thủ đô của Việt Nam với lịch sử hơn 1000 năm. Thành phố nổi tiếng với Hồ Gươm, Văn Miếu – Quốc Tử Giám, Phố Cổ và nền ẩm thực đặc sắc như phở, bún chả.",
+          },
+          hcm: {
+            name: "TP. Hồ Chí Minh",
+            desc: "Trung tâm kinh tế sôi động nhất Việt Nam.",
+            detail:
+              "Thành phố Hồ Chí Minh là đầu tàu kinh tế của cả nước, nổi bật với tòa nhà Landmark 81, chợ Bến Thành và nhịp sống hiện đại, năng động.",
+          },
+
+          danang: {
+            name: "Đà Nẵng",
+            desc: "Thành phố biển năng động và hiện đại.",
+            detail:
+              "Đà Nẵng nổi tiếng với Bà Nà Hills, Cầu Vàng, biển Mỹ Khê và là một trong những thành phố đáng sống nhất Việt Nam.",
+          },
+
+          hue: {
+            name: "Huế",
+            desc: "Vẻ đẹp trầm mặc và cổ kính.",
+            detail:
+              "Huế từng là kinh đô của triều Nguyễn, nổi bật với Đại Nội, chùa Thiên Mụ và các lăng tẩm cổ kính bên dòng sông Hương.",
+          },
+        },
+        en: {
+          title: "🇻🇳 Discover Vietnam",
+          hero: "Journey Across 34 Provinces",
+          button: "Explore",
+
+          hanoi: {
+            name: "Hanoi",
+            desc: "The thousand-year-old capital of Vietnam.",
+            detail:
+              "Hanoi is the capital of Vietnam with over 1,000 years of history. The city is famous for Hoan Kiem Lake, the Old Quarter, the Temple of Literature, and its rich traditional cuisine such as pho and bun cha.",
+          },
+
+          hcm: {
+            name: "Ho Chi Minh City",
+            desc: "The most dynamic economic hub in Vietnam.",
+            detail:
+              "Ho Chi Minh City is the largest and most vibrant city in Vietnam. It is known for its modern skyline, Ben Thanh Market, Landmark 81, and its energetic lifestyle that blends tradition with rapid development.",
+          },
+
+          danang: {
+            name: "Da Nang",
+            desc: "A modern and vibrant coastal city.",
+            detail:
+              "Da Nang is famous for My Khe Beach, Ba Na Hills, and the Golden Bridge. It is considered one of the most livable cities in Vietnam thanks to its clean environment and modern infrastructure.",
+          },
+
+          hue: {
+            name: "Hue",
+            desc: "A peaceful city rich in imperial heritage.",
+            detail:
+              "Hue was once the imperial capital of Vietnam during the Nguyen Dynasty. It is well known for the Imperial City, Thien Mu Pagoda, royal tombs, and the poetic beauty of the Perfume River.",
+          },
+        },
+      };
+
+      function updateContent() {
+        document.getElementById("title").innerText = contentData[lang].title;
+        document.getElementById("heroText").innerText = contentData[lang].hero;
+
+        ["hanoi", "hcm", "danang", "hue"].forEach((city) => {
+          document.getElementById(city + "Title").innerText =
+            contentData[lang][city].name;
+
+          document.getElementById(city + "Desc").innerText =
+            contentData[lang][city].desc;
+        });
+
+        document.querySelectorAll(".btn").forEach((btn) => {
+          btn.innerText = contentData[lang].button;
+        });
+      }
+
+      function toggleLang() {
+        lang = lang === "vi" ? "en" : "vi";
+        document.getElementById("langBtn").innerText =
+          lang === "vi" ? "EN" : "VI";
+        updateContent();
+      }
+
+      function openPopup(city) {
+        document.getElementById("popupTitle").innerText =
+          contentData[lang][city].name;
+
+        document.getElementById("popupText").innerText =
+          contentData[lang][city].detail; // đổi sang detail
+
+        document.getElementById("popup").classList.add("active");
+      }
+
+      function closePopup() {
+        document.getElementById("popup").classList.remove("active");
+      }
+
+      updateContent();
+      function scrollToTop() {
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      }
+      /* Scroll Reveal Effect */
+      const sections = document.querySelectorAll(".section");
+
+      function revealOnScroll() {
+        const triggerBottom = window.innerHeight * 0.85;
+
+        sections.forEach((section) => {
+          const sectionTop = section.getBoundingClientRect().top;
+
+          if (sectionTop < triggerBottom) {
+            section.classList.add("show");
+          }
+        });
+      }
+
+      window.addEventListener("scroll", revealOnScroll);
+      revealOnScroll();
+    </script>
+  </body>
+</html>
