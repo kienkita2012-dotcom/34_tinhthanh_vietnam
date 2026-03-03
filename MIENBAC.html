@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miền Bắc Việt Nam</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+
+      body {
+        background: #f3f4f6;
+        color: #333;
+      }
+
+      header {
+        background: #0f5d48;
+        color: white;
+        padding: 18px 8%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+      }
+
+      header a {
+        color: white;
+        text-decoration: none;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #b7d1b8, #e6f4ea);
+        text-align: center;
+        padding: 80px 20px;
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+      }
+
+      .hero h1 {
+        color: #0f5d48;
+        margin-bottom: 10px;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 60px auto;
+        padding: 20px;
+      }
+
+      .search-box {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .search-box input {
+        width: 60%;
+        padding: 12px 18px;
+        border-radius: 30px;
+        border: 1px solid #ccc;
+      }
+
+      .map-btn {
+        margin-top: 15px;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 30px;
+        background: #0f5d48;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .map-btn:hover {
+        background: #0c4737;
+      }
+
+      .card {
+        background: white;
+        border-radius: 30px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: #0f5d48;
+        color: white;
+        padding: 14px;
+      }
+
+      td {
+        padding: 14px;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+      }
+
+      tr:hover {
+        background: #f0fdf4;
+      }
+
+      .province-link {
+        text-decoration: none;
+        color: #1e88e5;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .province-link:hover {
+        color: #0f5d48;
+        text-decoration: underline;
+      }
+
+      footer {
+        text-align: center;
+        padding: 40px;
+        background: #0f5d48;
+        color: white;
+        margin-top: 60px;
+        border-top-left-radius: 40px;
+        border-top-right-radius: 40px;
+      }
+
+      /* Popup bản đồ */
+      .map-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+      }
+
+      .map-container {
+        width: 95%;
+        height: 90%;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      #map {
+        width: 100%;
+        height: 100%;
+      }
+
+      .close-map {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        background: #0f5d48;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: 600;
+        z-index: 9999; /* 🔥 QUAN TRỌNG */
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .search-box input {
+          width: 100%;
+        }
+      }
+      .map-container {
+        width: 90%;
+        height: 85%;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      #map {
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h2>KHÁM PHÁ MIỀN BẮC</h2>
+      <a href="trangchinh.html">← Về Trang Chủ</a>
+    </header>
+
+    <section class="hero">
+      <h1>15 Đơn Vị Hành Chính Miền Bắc (2026)</h1>
+      <p>Tổng hợp diện tích và dân số từng tỉnh.</p>
+    </section>
+
+    <div class="container">
+      <div class="search-box">
+        <input
+          type="text"
+          id="search"
+          placeholder="Tìm tỉnh..."
+          onkeyup="filter()"
+        />
+        <br />
+        <button class="map-btn" onclick="openMap()">
+          🗺 Xem bản đồ Miền Bắc
+        </button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Tỉnh/Thành</th>
+              <th>Diện tích (km²)</th>
+              <th>Dân số</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>© 2026 Khám Phá Miền Bắc</footer>
+
+    <div class="map-modal" id="mapModal" onclick="outsideClick(event)">
+      <div class="map-container">
+        <button class="close-map" onclick="closeMap()">ĐÓNG ✕</button>
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <script>
+      const data = [
+        {
+          id: 1,
+          name: "Hà Nội",
+          area: "3.359",
+          pop: "8.4 triệu",
+          link: "hanoi.html",
+        },
+        {
+          id: 2,
+          name: "Hải Phòng",
+          area: "3.194",
+          pop: "4.1 triệu",
+          link: "haiphong.html",
+        },
+        {
+          id: 3,
+          name: "Quảng Ninh",
+          area: "6.207",
+          pop: "1.36 triệu",
+          link: "quangninh.html",
+        },
+        {
+          id: 4,
+          name: "Lào Cai",
+          area: "13.257",
+          pop: "1.6 triệu",
+          link: "laocai.html",
+        },
+        {
+          id: 5,
+          name: "Điện Biên",
+          area: "9.539",
+          pop: "0.63 triệu",
+          link: "dienbien.html",
+        },
+        {
+          id: 6,
+          name: "Lai Châu",
+          area: "9.068",
+          pop: "0.48 triệu",
+          link: "laichau.html",
+        },
+        {
+          id: 7,
+          name: "Sơn La",
+          area: "14.109",
+          pop: "1.3 triệu",
+          link: "sonla.html",
+        },
+        {
+          id: 8,
+          name: "Tuyên Quang",
+          area: "13.795",
+          pop: "1.7 triệu",
+          link: "tuyenquang.html",
+        },
+        {
+          id: 9,
+          name: "Cao Bằng",
+          area: "6.700",
+          pop: "0.54 triệu",
+          link: "caobang.html",
+        },
+        {
+          id: 10,
+          name: "Lạng Sơn",
+          area: "8.310",
+          pop: "0.8 triệu",
+          link: "langson.html",
+        },
+        {
+          id: 11,
+          name: "Thái Nguyên",
+          area: "8.375",
+          pop: "1.69 triệu",
+          link: "thainguyen.html",
+        },
+        {
+          id: 12,
+          name: "Phú Thọ",
+          area: "9.361",
+          pop: "3.6 triệu",
+          link: "phutho.html",
+        },
+        {
+          id: 13,
+          name: "Bắc Ninh",
+          area: "4.718",
+          pop: "3.5 triệu",
+          link: "bacninh.html",
+        },
+        {
+          id: 14,
+          name: "Hưng Yên",
+          area: "2.514",
+          pop: "3.2 triệu",
+          link: "hungyen.html",
+        },
+        {
+          id: 15,
+          name: "Ninh Bình",
+          area: "3.942",
+          pop: "3.8 triệu",
+          link: "ninhbinh.html",
+        },
+      ];
+
+      const tbody = document.getElementById("tbody");
+
+      function render(list) {
+        tbody.innerHTML = "";
+        list.forEach((p, i) => {
+          tbody.innerHTML += `
+    <tr>
+      <td>${i + 1}</td>
+      <td><a href="${p.link}" class="province-link">${p.name}</a></td>
+      <td>${p.area}</td>
+      <td>${p.pop}</td>
+    </tr>`;
+        });
+      }
+
+      render(data);
+
+      function filter() {
+        const key = document.getElementById("search").value.toLowerCase();
+        render(data.filter((p) => p.name.toLowerCase().includes(key)));
+      }
+
+      /* MAP USING IMAGE */
+
+      let map;
+      let mapInitialized = false;
+
+      function openMap() {
+        document.getElementById("mapModal").style.display = "flex";
+
+        if (!mapInitialized) {
+          map = L.map("map", {
+            crs: L.CRS.Simple,
+            minZoom: -2,
+            maxZoom: 2,
+          });
+
+          // ✅ SỬA ĐÚNG KÍCH THƯỚC ẢNH THẬT
+          const imgWidth = 800; // <-- đổi theo chiều ngang ảnh thật
+          const imgHeight = 600; // <-- đổi theo chiều dọc ảnh thật
+
+          const bounds = [
+            [0, 0],
+            [imgHeight, imgWidth],
+          ];
+
+          L.imageOverlay("mienbac.jpg", bounds).addTo(map);
+
+          map.fitBounds(bounds);
+          map.setMaxBounds(bounds); // ✅ không cho kéo ra ngoài ảnh
+
+          mapInitialized = true;
+        }
+      }
+
+      function closeMap() {
+        document.getElementById("mapModal").style.display = "none";
+      }
+
+      /* Click ra ngoài để đóng */
+      function outsideClick(e) {
+        if (e.target.id === "mapModal") {
+          closeMap();
+        }
+      }
+    </script>
+  </body>
+</html>

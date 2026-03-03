@@ -19,10 +19,12 @@
         font-family: "Be Vietnam Pro", sans-serif;
       }
 
+      /* BODY */
       body {
         background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-        color: white;
+        color: #ffffff;
         line-height: 1.6;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
       }
 
       /* HEADER */
@@ -38,6 +40,12 @@
         z-index: 1000;
       }
 
+      header h2 {
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      /* NÚT NGÔN NGỮ */
       .lang-btn {
         padding: 8px 18px;
         border-radius: 25px;
@@ -45,6 +53,7 @@
         cursor: pointer;
         font-weight: 600;
         transition: 0.3s ease;
+        color: white;
       }
 
       .lang-btn:hover {
@@ -64,21 +73,27 @@
         position: relative;
       }
 
+      /* Giảm lớp tối */
       .hero::after {
         content: "";
         position: absolute;
         inset: 0;
-        background: rgba(0, 0, 0, 0.55);
+        background: rgba(0, 0, 0, 0.35); /* giảm từ 0.55 xuống 0.35 */
       }
 
+      /* Làm chữ siêu sáng */
       .hero h1 {
         position: relative;
         font-size: 50px;
-        padding: 25px 60px;
-        border-radius: 20px;
         font-weight: 700;
-      }
+        color: #ffffff;
 
+        text-shadow:
+          0 0 10px rgba(255, 255, 255, 0.9),
+          0 0 20px rgba(0, 200, 255, 0.8),
+          0 0 40px rgba(0, 200, 255, 0.6),
+          0 4px 15px rgba(0, 0, 0, 0.8);
+      }
       /* SECTION */
       .section {
         max-width: 1100px;
@@ -88,6 +103,15 @@
         justify-content: center;
         padding: 100px 20px;
         gap: 60px;
+
+        opacity: 0;
+        transform: translateY(60px);
+        transition: all 0.8s ease;
+      }
+
+      .section.show {
+        opacity: 1;
+        transform: translateY(0);
       }
 
       .section img {
@@ -113,12 +137,15 @@
         font-size: 34px;
         margin-bottom: 20px;
         font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
       }
 
       .content p {
-        opacity: 0.9;
+        color: #f1f9ff;
         margin-bottom: 25px;
         font-size: 17px;
+        opacity: 1;
       }
 
       /* BUTTON */
@@ -246,17 +273,6 @@
           font-size: 28px;
           padding: 20px;
         }
-      }
-      /* SCROLL ANIMATION */
-      .section {
-        opacity: 0;
-        transform: translateY(60px);
-        transition: all 0.8s ease;
-      }
-
-      .section.show {
-        opacity: 1;
-        transform: translateY(0);
       }
     </style>
   </head>

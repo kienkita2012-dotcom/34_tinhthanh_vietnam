@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miền Trung Việt Nam</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+      body {
+        background: #f3f4f6;
+        color: #333;
+      }
+
+      header {
+        background: #0f5d48;
+        color: white;
+        padding: 18px 8%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+      }
+
+      header a {
+        color: white;
+        text-decoration: none;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #ffd6a5, #ffe8cc);
+        text-align: center;
+        padding: 80px 20px;
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+      }
+
+      .hero h1 {
+        color: #b45309;
+        margin-bottom: 10px;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 60px auto;
+        padding: 20px;
+      }
+
+      .search-box {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .search-box input {
+        width: 60%;
+        padding: 12px 18px;
+        border-radius: 30px;
+        border: 1px solid #ccc;
+      }
+
+      .map-btn {
+        margin-top: 15px;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 30px;
+        background: #b45309;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .map-btn:hover {
+        background: #92400e;
+      }
+
+      .card {
+        background: white;
+        border-radius: 30px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: #b45309;
+        color: white;
+        padding: 14px;
+      }
+
+      td {
+        padding: 14px;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+      }
+
+      tr:hover {
+        background: #fff7ed;
+      }
+
+      .province-link {
+        text-decoration: none;
+        color: #1e88e5;
+        font-weight: 600;
+      }
+
+      footer {
+        text-align: center;
+        padding: 40px;
+        background: #b45309;
+        color: white;
+        margin-top: 60px;
+        border-top-left-radius: 40px;
+        border-top-right-radius: 40px;
+      }
+
+      /* Popup */
+      .map-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+      }
+
+      .map-container {
+        width: 90%;
+        height: 85%;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      #map {
+        width: 100%;
+        height: 100%;
+      }
+
+      .close-map {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        background: #b45309;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: 600;
+        z-index: 9999;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .search-box input {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h2>KHÁM PHÁ MIỀN TRUNG</h2>
+      <a href="trangchinh.html">← Về Trang Chủ</a>
+    </header>
+
+    <section class="hero">
+      <h1>Các Tỉnh Thành Miền Trung</h1>
+      <p>Tổng hợp diện tích và dân số.</p>
+    </section>
+
+    <div class="container">
+      <div class="search-box">
+        <input
+          type="text"
+          id="search"
+          placeholder="Tìm tỉnh..."
+          onkeyup="filter()"
+        />
+        <br />
+        <button class="map-btn" onclick="openMap()">
+          🗺 Xem bản đồ Miền Trung
+        </button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Tỉnh/Thành</th>
+              <th>Diện tích (km²)</th>
+              <th>Dân số</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>© 2026 Khám Phá Miền Trung</footer>
+
+    <div class="map-modal" id="mapModal" onclick="outsideClick(event)">
+      <div class="map-container">
+        <button class="close-map" onclick="closeMap()">✕ Đóng</button>
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <script>
+      const data = [
+        {
+          id: 1,
+          name: "Thanh Hóa",
+          area: "11.114",
+          pop: "3.7 triệu",
+          link: "#",
+        },
+        { id: 2, name: "Nghệ An", area: "16.490", pop: "3.4 triệu", link: "#" },
+        { id: 3, name: "Hà Tĩnh", area: "5.990", pop: "1.3 triệu", link: "#" },
+        {
+          id: 4,
+          name: "Quảng Bình",
+          area: "8.065",
+          pop: "0.9 triệu",
+          link: "#",
+        },
+        {
+          id: 5,
+          name: "Quảng Trị",
+          area: "4.701",
+          pop: "0.6 triệu",
+          link: "#",
+        },
+        {
+          id: 6,
+          name: "Thành Phố Huế",
+          area: "5.025",
+          pop: "1.2 triệu",
+          link: "#",
+        },
+        { id: 7, name: "Đà Nẵng", area: "1.285", pop: "1.2 triệu", link: "#" },
+        {
+          id: 8,
+          name: "Quảng Nam",
+          area: "10.574",
+          pop: "1.5 triệu",
+          link: "#",
+        },
+        {
+          id: 9,
+          name: "Quảng Ngãi",
+          area: "5.153",
+          pop: "1.2 triệu",
+          link: "#",
+        },
+        {
+          id: 10,
+          name: "Bình Định",
+          area: "6.066",
+          pop: "1.6 triệu",
+          link: "#",
+        },
+        { id: 11, name: "Phú Yên", area: "5.045", pop: "0.9 triệu", link: "#" },
+        {
+          id: 12,
+          name: "Khánh Hòa",
+          area: "5.217",
+          pop: "1.3 triệu",
+          link: "#",
+        },
+      ];
+
+      const tbody = document.getElementById("tbody");
+
+      function render(list) {
+        tbody.innerHTML = "";
+        list.forEach((p, i) => {
+          tbody.innerHTML += `
+<tr>
+<td>${i + 1}</td>
+<td><a href="${p.link}" class="province-link">${p.name}</a></td>
+<td>${p.area}</td>
+<td>${p.pop}</td>
+</tr>`;
+        });
+      }
+
+      render(data);
+
+      function filter() {
+        const key = document.getElementById("search").value.toLowerCase();
+        render(data.filter((p) => p.name.toLowerCase().includes(key)));
+      }
+
+      /* MAP */
+
+      let map;
+      let mapInitialized = false;
+
+      function openMap() {
+        document.getElementById("mapModal").style.display = "flex";
+
+        if (!mapInitialized) {
+          map = L.map("map", { crs: L.CRS.Simple, minZoom: -2, maxZoom: 2 });
+
+          const imgWidth = 800; // đổi theo ảnh thật
+          const imgHeight = 1200; // đổi theo ảnh thật
+
+          const bounds = [
+            [0, 0],
+            [imgHeight, imgWidth],
+          ];
+
+          L.imageOverlay("mientrung.jpg", bounds).addTo(map);
+          map.fitBounds(bounds);
+          map.setMaxBounds(bounds);
+
+          mapInitialized = true;
+        }
+      }
+
+      function closeMap() {
+        document.getElementById("mapModal").style.display = "none";
+      }
+
+      function outsideClick(e) {
+        if (e.target.id === "mapModal") {
+          closeMap();
+        }
+      }
+    </script>
+  </body>
+</html>

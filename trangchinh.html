@@ -311,6 +311,48 @@
         transform: translateY(-3px) scale(1.05);
         box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
       }
+      /* ===== ZOOM AREA ===== */
+      .map-image-wrapper {
+        overflow: hidden;
+        max-height: 70vh;
+        cursor: grab;
+        position: relative;
+      }
+
+      .map-image-wrapper img {
+        width: 100%;
+        transform: translate(0px, 0px) scale(1);
+        transition: transform 0.1s ease;
+        user-select: none;
+        pointer-events: none;
+      }
+
+      /* ===== ZOOM BUTTONS ===== */
+      .zoom-controls {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 3000; /* QUAN TRỌNG: không bị ảnh che */
+      }
+
+      .zoom-controls button {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+        border: none;
+        border-radius: 10px;
+        background: #1e88e5;
+        color: white;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .zoom-controls button:hover {
+        transform: scale(1.1);
+      }
     </style>
   </head>
 
@@ -319,10 +361,10 @@
       <h2>KHÁM PHÁ VIỆT NAM</h2>
       <ul>
         <li><a href="index.html">Trang Chủ</a></li>
-        <li><a href="#bac">Miền Bắc</a></li>
-        <li><a href="#trung">Miền Trung</a></li>
-        <li><a href="#nam">Miền Nam</a></li>
-        <li class="author-btn"><a href="#">Về Tác Giả</a></li>
+        <li><a href="MIENBAC.html">Miền Bắc</a></li>
+        <li><a href="MIENTRUNG.html">Miền Trung</a></li>
+        <li><a href="MIENNAM.html">Miền Nam</a></li>
+        <li class="author-btn"><a href="gioithieu.html">Về Tác Giả</a></li>
       </ul>
     </nav>
 
@@ -334,37 +376,57 @@
       <button onclick="location.href = '#bac'">Khám phá ngay</button>
     </section>
 
-    <button onclick="openMap()" class="map-btn">Xem Bản Đồ Việt Nam</button>
-
     <!-- MIỀN BẮC -->
     <section id="bac" class="section">
-      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e" />
+      <img src="mienbac.chu1cot.jpg" alt="Chùa Một Cột" class="province-img" />
+
+      <a
+        href="https://gocheap.vn/article/chua-mot-cot-bieu-tong-van-hoa-ngan-nam-cua-ha-noi"
+        target="_blank"
+      >
+        Xem thêm về Chùa Một Cột
+      </a>
       <div class="content">
         <h2>Miền Bắc: Cái nôi Văn hóa</h2>
         <p>
           Hà Nội cổ kính, núi rừng Tây Bắc hùng vĩ và Vịnh Hạ Long tuyệt đẹp.
         </p>
-        <a href="#">Xem thêm →</a>
+        <a href="MIENBAC.html">Xem thêm →</a>
       </div>
     </section>
 
     <!-- MIỀN TRUNG -->
     <section id="trung" class="section reverse">
-      <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6" />
+      <img src="mientrung.codohue.jpg" alt="Huế" class="province-img" />
+
+      <a href="https://danangopentour.vn/co-do-hue.html" target="_blank">
+        Xem thêm về Cố Đô Huế
+      </a>
       <div class="content">
         <h2>Miền Trung: Con đường Di sản</h2>
         <p>Huế mộng mơ, Hội An cổ kính và Đà Nẵng hiện đại năng động.</p>
-        <a href="#">Xem thêm →</a>
+        <a href="MIENTRUNG.html">Xem thêm →</a>
       </div>
     </section>
 
     <!-- MIỀN NAM -->
     <section id="nam" class="section">
-      <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482" />
+      <img
+        src="miennam.chobenthanh.jpg"
+        alt="Chùa Bến Thành"
+        class="province-img"
+      />
+
+      <a
+        href="https://dulich3mien.vn/ho-chi-minh/cho-ben-thanh/"
+        target="_blank"
+      >
+        Xem thêm về Chùa Bến Thành
+      </a>
       <div class="content">
         <h2>Miền Nam: Vùng đất năng động</h2>
         <p>TP.HCM sôi động và miền Tây sông nước hiền hòa đầy bản sắc.</p>
-        <a href="#">Xem thêm →</a>
+        <a href="MIENNAM.html">Xem thêm →</a>
       </div>
     </section>
 
@@ -380,7 +442,17 @@
       <div class="map-box">
         <div class="map-close" onclick="closeMap()">✖</div>
         <h2>Bản Đồ Việt Nam</h2>
-        <img src="Ban-do-34-tinh-thanh-Viet-Nam-sau-sat-nhap.jpg" />
+        <div class="zoom-controls">
+          <button onclick="zoomIn()">+</button>
+          <button onclick="zoomOut()">−</button>
+        </div>
+
+        <div class="map-image-wrapper">
+          <img
+            id="mapImage"
+            src="Ban-do-34-tinh-thanh-Viet-Nam-sau-sat-nhap.jpg"
+          />
+        </div>
       </div>
     </div>
     <footer>© 2026 Khám Phá Việt Nam | Website Du Lịch</footer>
@@ -401,6 +473,8 @@
 
       window.addEventListener("scroll", revealOnScroll);
       revealOnScroll();
+
+      /* ===== MAP POPUP ===== */
       function openMap() {
         document.getElementById("mapPopup").classList.add("active");
       }
@@ -408,6 +482,53 @@
       function closeMap() {
         document.getElementById("mapPopup").classList.remove("active");
       }
+
+      /* ===== ZOOM + DRAG ===== */
+      let scale = 1;
+      let posX = 0;
+      let posY = 0;
+      let isDragging = false;
+      let startX, startY;
+
+      const mapImage = document.getElementById("mapImage");
+      const wrapper = document.querySelector(".map-image-wrapper");
+
+      function updateTransform() {
+        mapImage.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+      }
+
+      function zoomIn() {
+        scale += 0.2;
+        updateTransform();
+      }
+
+      function zoomOut() {
+        if (scale > 1) {
+          scale -= 0.2;
+          updateTransform();
+        }
+      }
+
+      /* ===== KÉO CHUỘT ===== */
+      wrapper.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        startX = e.clientX - posX;
+        startY = e.clientY - posY;
+        wrapper.style.cursor = "grabbing";
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+        wrapper.style.cursor = "grab";
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+
+        posX = e.clientX - startX;
+        posY = e.clientY - startY;
+        updateTransform();
+      });
     </script>
   </body>
 </html>
